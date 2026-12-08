@@ -26,21 +26,35 @@ Read the following files before doing anything else:
    - The `Working knowledge` section — domain/data facts accumulated from earlier sessions; future chunks may depend on these
    - The `Target Outputs` section — the figures/views the project should surface and the visualization primitives it relies on; the current chunk may need to produce or feed one of these
    - The package name and whether this extends an existing `dev`'d package
-   - Candidate chunks with status `not-started` whose dependencies are all `complete`, and which would best advance the objective
+   - Candidate chunks whose completion dependencies and result-dependent
+     prerequisites are satisfied, and which would best advance the objective
    - Any open questions that might affect your work
 2. **`ANALYSIS_SESSION.md`** (if it exists) — the previous session's handoff note.
    Read this to understand decisions made in prior sessions: naming conventions, data
    structures chosen, unexpected findings, known issues.
 
 Chunks have a slim schema: `Description`, `Status`, `Notes` are always present;
-`Inputs`, `Outputs`, `Depends on`, `Verification strategy` appear only when
-they carry information beyond `Description`. Treat absent fields as "see
-Description" / "none" / "implementer's choice".
+`Inputs`, `Outputs`, `Depends on`, `Requires`, and `Verification strategy`
+appear when meaningful. Treat absent fields as "see Description" / "none" /
+"implementer's choice"; for older plans, identify any material implicit
+prerequisites rather than assuming they are satisfied.
+
+A chunk is ready only if all of its `Depends on` chunks are `complete` and
+every proposition in `Requires` is supported by current evidence. Read the
+predecessors' actual outcomes and limitations in `Notes`; completion alone
+does not establish a positive finding. A missing, contradicted, or stale
+prerequisite blocks dependent work. Record the reason and reopen a blocked
+chunk as `not-started` only once its prerequisites are established or its
+scope is revised by agreement. If no chunk is ready, report the blocker and
+propose a discriminating investigation or a revised plan; don't invent an
+unrelated task to keep working.
 
 If `ANALYSIS_PLAN.md` does not exist, stop and tell the user to run `/new-analysis-plan` first.
 
-If all chunks are `complete`, congratulate the user and suggest they review the session log
-for a summary of what was built.
+If all chunks are `complete`, assess whether the intended outcome and its
+acceptance criteria have actually been established. Summarize the result
+and any unmet requirements. Completion of the plan is not necessarily
+validation of the project.
 
 For exploratory work, check the plan's current rationale against new evidence
 and unresolved faults before choosing a chunk. If the next ready chunk no
@@ -57,8 +71,9 @@ Before writing any code, tell the user:
 - What you expect it to take as input and produce as output
 - What verification strategy you will use and why
 - Any concerns or ambiguities you've noticed
-- For an investigative chunk, the question it addresses, how the result
-  affects the project, and its stopping condition
+- For an investigative chunk, the question, competing explanations,
+  discriminating evidence, decision affected, and stopping condition;
+  distinguish exploratory from confirmatory work
 
 Wait briefly — give the user a chance to redirect before you begin. A short "does this look
 right?" is appropriate. Do not wait for explicit confirmation on simple chunks; use judgment.
@@ -140,7 +155,16 @@ When a chunk produces something visual or auditory, proactively offer to show or
 play it for the user — surfacing it is what keeps the two of you aligned. A
 result that stays unseen in the session has no value.
 
-### Verification (moderate stance)
+### Verification and validation (moderate stance)
+
+Verification checks conformance to the specification; validation checks
+fitness for intended use. Use the evidence appropriate to the claim
+(see `rules/research-methodology.md`). For consequential empirical
+claims, consider controls, measurement validity and uncertainty,
+confounding variables, and independent confirmation. Document changes to
+methods or criteria and don't present exploratory results as confirmatory.
+Preserve reproducible procedures and appropriate evidence outside the
+portable test suite when needed; record their provenance and limitations.
 
 Apply the following decision logic for each chunk:
 
@@ -174,10 +198,16 @@ to external data files, downloaded datasets, or outputs produced by a prior anal
   invertibility) that hold for any valid input.
 
 **In all cases:**
-- Add at least lightweight assertions (input shape, type checks, non-null returns) even
-  where full tests aren't warranted
-- Verify behavior on real or representative data during development before marking a
-  chunk complete, but record that verification in the session notes, not in the test suite
+- Check relevant invariants even where full tests aren't warranted; use
+  checks appropriate to the contract, not assertions that pass regardless
+  of substantive behavior
+- Verify behavior on real or representative data when relevant before
+  marking a chunk complete. Record that evidence in session notes, not
+  tests that depend on private data. If required evidence is inaccessible,
+  record the unmet criterion rather than claiming validation
+- At integration and functional milestones, evaluate composed behavior
+  against the requirements and intended use; isolated test success
+  does not substitute for this evaluation
 - For `package`/`releasable-package` targets: the portable test runner must pass cleanly
   before the chunk is marked `complete` — not just the new tests, but the full suite
 
@@ -195,8 +225,9 @@ to external data files, downloaded datasets, or outputs produced by a prior anal
 - Implement **only** the current chunk
 - If you notice problems in adjacent code while working, record them in the plan's
   Open Questions section — do not fix them now unless they invalidate the
-  current work. For unexpected failures, diagnose the violated assumption
-  before continuing dependent work; a workaround does not close the fault.
+  current work. For unexpected failures, contain the effects and diagnose
+  proportionately to consequence and recurrence. Continue dependent work
+  only if its validity is established; a workaround does not close the fault.
   If resolving it requires a different chunk, mark the current one blocked
   as appropriate and explain the dependency
 - If the chunk turns out to be larger than expected, implement the core logic and
@@ -210,18 +241,28 @@ After implementation, update `ANALYSIS_PLAN.md`:
    definition of done is met (or `blocked` if a necessary dependency or
    verification cannot be resolved). For investigative chunks, a well-supported
    negative result may be complete; it does not qualify a dependent capability
-   that requires a positive result
+   that requires a positive result. An inconclusive outcome can complete a
+   bounded reconnaissance task if that is its stated definition of done,
+   but cannot satisfy an unestablished prerequisite.
 2. Fill in the chunk's `Notes` field with:
+   - Actual outcome, evidence and provenance, limitations, and which
+     dependent propositions are supported, contradicted, or unresolved
    - Any decisions made during implementation (e.g., "chose sparse matrix format for
      memory reasons")
    - Any deviations from the original plan
    - Anything the next chunk's implementer needs to know
 3. If you created new chunks (scope split or discovered work), add them with status
-   `not-started` in the correct dependency order
+   `not-started` in the correct dependency order. Recheck `Requires` and
+   update downstream statuses and rationale if the result blocks work.
+   If new evidence invalidates an already completed chunk's premise,
+   preserve its historical result, record the invalidation, and reopen
+   the necessary verification or implementation rather than treating
+   its earlier completion as current qualification.
 4. Add any new unresolved issues to `Open Questions`. For consequential
    faults, record the symptom, impact, diagnostic evidence, disposition,
-   workaround, and closure condition. Do not remove an open issue merely
-   because a different method permitted progress
+   containment or workaround, remaining uncertainty, and closure condition.
+   Do not remove an open issue merely because a different method permitted
+   progress; verify corrective action and add regression coverage when warranted
 5. Append one line to the session ledger at the bottom of the plan:
    ```
    - YYYY-MM-DD CHUNK-XXX (name) → next: CHUNK-YYY
@@ -268,11 +309,11 @@ CHUNK-XXX: [name]
 - Test suite passes: [yes / not applicable / blocked — see below]
 - Entry point(s): [e.g., "run `julia scripts/reproduce_fig1.jl` to execute end to end"]
 - Known issues: [or "none"; include unresolved faults and unexecuted verification that affect downstream work]
-- For exploratory work: [what the result establishes about the larger objective, and whether it changes the approach]
+- For exploratory work: [what the result establishes about the larger objective, the status of dependent prerequisites, and whether it changes the approach]
 
 ## Next chunk
-CHUNK-XXX: [name]
-[Brief description of what it needs to do and what inputs it will use]
+CHUNK-XXX: [name; or no ready chunk]
+[What it needs to do, its inputs, and any unmet prerequisites or decisions]
 
 ## Watch out for
 [Any gotchas, fragile assumptions, or things the next session should know before touching the code]
@@ -287,7 +328,7 @@ Tell the user, in this order:
    unexecuted checks, unexpected failures, workarounds, and unresolved
    dependencies. For investigative work, state the implication for the
    objective, not just whether the experiment ran.
-2. One-line preview of the next chunk.
+2. One-line preview of the next ready chunk, or explain why none is ready.
 3. Closing block (one short paragraph):
 
    > Now is the best time to review and commit this chunk as a clean standalone

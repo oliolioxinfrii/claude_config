@@ -46,14 +46,15 @@ For other missing information, ask the user to fill the gaps before proceeding.
 Do not attempt decomposition on an underspecified AGENT_INSTRUCTIONS — a plan built on
 guesswork will mislead the implementer. Be direct about what's missing.
 
-For exploratory projects, also establish the conceptual model of the analysis or
-system, the relevant invariants and acceptance criteria, and the dependencies
-that determine feasibility. Consult prior results and relevant upstream work
-before deciding which investigations are needed (see
-`rules/research-methodology.md`). Distinguish what the user requires from the
-means chosen to satisfy it. Record this in the Project Summary; a separate
+For exploratory projects, also establish a provisional conceptual model of the
+analysis or system, its invariants, acceptance criteria, and critical
+dependencies. Distinguish design problems from knowledge questions and the
+user's requirements from implementation choices. Consult prior results and
+relevant upstream work before planning investigations (see
+`rules/research-methodology.md`). Record this in the Project Summary; a separate
 architecture document is warranted only if the complexity of the project
-requires one.
+requires one. Where the architecture is not yet known, plan reconnaissance
+to establish or revise the model rather than specifying it by assumption.
 
 ## Step 2: Establish Project Maturity Target
 
@@ -210,14 +211,21 @@ A chunk is a **single function, module, or self-contained capability** with:
 **Decomposition rules:**
 - Prefer small, independently meaningful chunks over large ones; don't
   subdivide an investigation merely to produce more completion markers
-- For an exploratory chunk, state in its Description the uncertainty to be
-  resolved, the decision it informs, and what would justify stopping or
-  redirecting the investigation. A negative result can complete an
-  investigation if the evidence is adequate; an inconclusive result may
-  leave a dependency blocked
+- For an investigative chunk, state in its Description the question,
+  plausible alternatives, decision informed, and stopping condition.
+  Specify appropriate evidence in the Verification strategy, including
+  controls, confounders, uncertainty, or confirmation where relevant.
+  Distinguish hypothesis generation from testing a specified claim.
+  A negative result can complete an investigation without satisfying
+  a dependent requirement; an inconclusive result does not establish it
 - Each chunk should be independently testable or verifiable
 - Name chunks as verb phrases: `load-and-validate-data`, `fit-baseline-model`, `plot-residuals`
-- Identify which chunks depend on others and record this explicitly
+- Identify which chunks depend on others and record this explicitly.
+  Use `Depends on` for completion dependencies and `Requires` for
+  result-dependent prerequisites (see Step 7)
+- Relate requirements to verification and the intended use to validation.
+  Include integration and representative end-to-end evaluation where
+  needed, rather than inferring system behavior from component tests
 - For `package`/`releasable-package` targets: each chunk that adds a function should
   also add the corresponding tests — treat implementation and tests as one unit of work,
   not separate chunks
@@ -262,10 +270,12 @@ Produce a dependency-ordered list. The typical order for a `package`-target proj
 6. Final visualization / output chunks
 7. Orchestration / end-to-end script
 
-For uncertain designs, resolve the feasibility of the critical dependencies
-before investing heavily in dependent implementation. Include independent
-deliverables where useful; do not assume that every branch must be resolved
-before any other work can proceed.
+For uncertain designs, resolve the feasibility of critical dependencies
+before investing heavily in dependent implementation. Among candidate
+investigations, consider the value of the information for a decision,
+uncertainty, downstream dependencies, consequences of error, and cost
+and risk of obtaining evidence. Include independent deliverables where
+useful; not every branch must be resolved before other work can proceed.
 
 Where the ordering is ambiguous, prefer getting data loading done early — downstream
 chunks are much easier to verify when you can run them on real data.
@@ -282,10 +292,32 @@ Save the plan as `ANALYSIS_PLAN.md` in the project root (or a location the user 
 
 Use exactly this schema so the implementer can parse it reliably. The chunk
 schema is intentionally slim: `Description`, `Status`, and `Notes` are
-required. Add `Inputs`, `Outputs`, `Depends on`, and `Verification strategy`
-only when they carry information beyond what `Description` already conveys
-(for analysis projects, they often do — keep them when meaningful, omit when
-trivial).
+required. Add `Inputs`, `Outputs`, `Depends on`, `Requires`, and
+`Verification strategy` when meaningful. In particular, make conditional
+dependencies explicit rather than leaving them implicit in the description.
+
+- `Depends on` lists chunks whose work must be complete.
+- `Requires` lists propositions that must be established, with the chunk
+  ID(s) expected to supply the evidence. Include those IDs in `Depends on`
+  as well. A prerequisite may also cite an existing external result or
+  condition that needs verification.
+- `Status` describes the state of the work, not the truth of its result.
+  Keep the existing values `not-started`, `complete`, and `blocked`.
+  Record the actual outcome, supporting evidence, and limitations in
+  `Notes`. If an investigation completes with a negative finding, its
+  dependent chunk stays blocked unless its required proposition is
+  otherwise established or the design is revised.
+
+For example, if CHUNK-001 investigates whether method X meets a specified
+accuracy requirement, CHUNK-002 can have `Depends on: CHUNK-001` and
+`Requires: CHUNK-001 establishes that method X meets the accuracy
+requirement`. CHUNK-001 may be complete even if X fails that requirement.
+CHUNK-002 is then not ready. A chunk that compares the performance of
+alternative methods using the results of CHUNK-001 might require only
+completion, regardless of its finding.
+
+Existing plans without `Requires` remain valid; make any material implicit
+conditions explicit when revising such a plan.
 
 ```markdown
 # Analysis Plan
@@ -336,7 +368,8 @@ dependencies; link to an existing architecture document if appropriate.]
 # - **Inputs**: [files, data structures, or outputs from prior chunks]
 # - **Outputs**: [files, data structures, or return values]
 # - **Depends on**: CHUNK-XXX, ...
-# - **Verification strategy**: [implementer may revise]
+# - **Requires**: [required proposition + evidence source/chunk ID]
+# - **Verification strategy**: [appropriate evidence and criteria; document revisions and distinguish exploration from confirmation]
 
 ### CHUNK-002: [chunk-name]
 ...
@@ -347,8 +380,9 @@ dependencies; link to an existing architecture document if appropriate.]
 ## Open Questions
 <!-- Unresolved ambiguities and faults that may affect implementation.
      For consequential faults, include symptom, impact, evidence, disposition,
-     and next diagnostic or closure condition. Preserve unresolved faults
-     across sessions even if a workaround permits other work. -->
+     containment/workaround, remaining uncertainty, and closure condition.
+     Preserve unresolved faults across sessions even if a workaround permits
+     other work. -->
 ```
 
 ## Step 8: Brief the User
