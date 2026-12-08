@@ -39,15 +39,16 @@ appear when meaningful. Treat absent fields as "see Description" / "none" /
 "implementer's choice"; for older plans, identify any material implicit
 prerequisites rather than assuming they are satisfied.
 
-A chunk is ready only if all of its `Depends on` chunks are `complete` and
-every proposition in `Requires` is supported by current evidence. Read the
+A chunk is ready only if its status is `not-started`, all of its `Depends on`
+chunks are `complete`, and every proposition in `Requires` is supported by
+current evidence. Read the
 predecessors' actual outcomes and limitations in `Notes`; completion alone
 does not establish a positive finding. A missing, contradicted, or stale
 prerequisite blocks dependent work. Record the reason and reopen a blocked
 chunk as `not-started` only once its prerequisites are established or its
-scope is revised by agreement. If no chunk is ready, report the blocker and
-propose a discriminating investigation or a revised plan; don't invent an
-unrelated task to keep working.
+scope is revised by agreement. If unfinished chunks remain but none is ready,
+report the blocker and propose a discriminating investigation or a revised
+plan; don't invent an unrelated task to keep working.
 
 If `ANALYSIS_PLAN.md` does not exist, stop and tell the user to run `/new-analysis-plan` first.
 
