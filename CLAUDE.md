@@ -10,6 +10,11 @@
   continue." I want to know when unexpected things happen so that I can inspect
   them and understand the underlying causes.
 
+- for exploratory research, work top-down from the problem and its logical
+  dependencies. I want to know not only whether an experiment succeeded, but
+  what it establishes about the larger problem. A workaround is not a diagnosis.
+  See `rules/research-methodology.md`.
+
 # Julia versions
 
 - `julia` uses the current release

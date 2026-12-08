@@ -26,7 +26,7 @@ Read the following files before doing anything else:
    - The `Working knowledge` section — domain/data facts accumulated from earlier sessions; future chunks may depend on these
    - The `Target Outputs` section — the figures/views the project should surface and the visualization primitives it relies on; the current chunk may need to produce or feed one of these
    - The package name and whether this extends an existing `dev`'d package
-   - The next chunk with status `not-started` whose dependencies are all `complete`
+   - Candidate chunks with status `not-started` whose dependencies are all `complete`, and which would best advance the objective
    - Any open questions that might affect your work
 2. **`ANALYSIS_SESSION.md`** (if it exists) — the previous session's handoff note.
    Read this to understand decisions made in prior sessions: naming conventions, data
@@ -42,6 +42,13 @@ If `ANALYSIS_PLAN.md` does not exist, stop and tell the user to run `/new-analys
 If all chunks are `complete`, congratulate the user and suggest they review the session log
 for a summary of what was built.
 
+For exploratory work, check the plan's current rationale against new evidence
+and unresolved faults before choosing a chunk. If the next ready chunk no
+longer advances the objective, explain why and revise the order rather than
+mechanically implementing it. Follow `rules/research-methodology.md`; a major
+change of direction warrants user agreement. For routine implementation,
+follow the existing dependency order.
+
 ## Step 2: State the Plan
 
 Before writing any code, tell the user:
@@ -50,6 +57,8 @@ Before writing any code, tell the user:
 - What you expect it to take as input and produce as output
 - What verification strategy you will use and why
 - Any concerns or ambiguities you've noticed
+- For an investigative chunk, the question it addresses, how the result
+  affects the project, and its stopping condition
 
 Wait briefly — give the user a chance to redirect before you begin. A short "does this look
 right?" is appropriate. Do not wait for explicit confirmation on simple chunks; use judgment.
@@ -185,7 +194,11 @@ to external data files, downloaded datasets, or outputs produced by a prior anal
 
 - Implement **only** the current chunk
 - If you notice problems in adjacent code while working, record them in the plan's
-  Open Questions section — do not fix them now
+  Open Questions section — do not fix them now unless they invalidate the
+  current work. For unexpected failures, diagnose the violated assumption
+  before continuing dependent work; a workaround does not close the fault.
+  If resolving it requires a different chunk, mark the current one blocked
+  as appropriate and explain the dependency
 - If the chunk turns out to be larger than expected, implement the core logic and
   flag the remainder as a new sub-chunk in the plan
 
@@ -193,8 +206,11 @@ to external data files, downloaded datasets, or outputs produced by a prior anal
 
 After implementation, update `ANALYSIS_PLAN.md`:
 
-1. Change the chunk's `Status` from `not-started` → `complete` (or `blocked` if you hit
-   an unresolvable issue)
+1. Change the chunk's `Status` from `not-started` → `complete` only when its
+   definition of done is met (or `blocked` if a necessary dependency or
+   verification cannot be resolved). For investigative chunks, a well-supported
+   negative result may be complete; it does not qualify a dependent capability
+   that requires a positive result
 2. Fill in the chunk's `Notes` field with:
    - Any decisions made during implementation (e.g., "chose sparse matrix format for
      memory reasons")
@@ -202,7 +218,10 @@ After implementation, update `ANALYSIS_PLAN.md`:
    - Anything the next chunk's implementer needs to know
 3. If you created new chunks (scope split or discovered work), add them with status
    `not-started` in the correct dependency order
-4. Add any new unresolved issues to `Open Questions`
+4. Add any new unresolved issues to `Open Questions`. For consequential
+   faults, record the symptom, impact, diagnostic evidence, disposition,
+   workaround, and closure condition. Do not remove an open issue merely
+   because a different method permitted progress
 5. Append one line to the session ledger at the bottom of the plan:
    ```
    - YYYY-MM-DD CHUNK-XXX (name) → next: CHUNK-YYY
@@ -216,6 +235,13 @@ After implementation, update `ANALYSIS_PLAN.md`:
    (`- YYYY-MM-DD (CHUNK-XXX): [fact + implication]`). The bar is "future
    sessions need this to think correctly", not "interesting observation" —
    chunk-local lessons stay in chunk Notes.
+
+7. **Project-level check**: for exploratory work, reassess the approach at the
+   triggers described in `rules/research-methodology.md`. Decide whether to
+   continue, redirect, suspend, or integrate; record the rationale and update
+   dependencies as needed. The one-chunk limit on implementation is not a
+   limit on reconsidering the plan. Do not silently change the user's
+   requirements.
 
 ## Step 5: Write the Session Handoff
 
@@ -241,7 +267,8 @@ CHUNK-XXX: [name]
 - Package loads cleanly: [yes / not applicable]
 - Test suite passes: [yes / not applicable / blocked — see below]
 - Entry point(s): [e.g., "run `julia scripts/reproduce_fig1.jl` to execute end to end"]
-- Known issues: [or "none"]
+- Known issues: [or "none"; include unresolved faults and unexecuted verification that affect downstream work]
+- For exploratory work: [what the result establishes about the larger objective, and whether it changes the approach]
 
 ## Next chunk
 CHUNK-XXX: [name]
@@ -255,8 +282,11 @@ CHUNK-XXX: [name]
 
 Tell the user, in this order:
 
-1. One-line completion + verification summary (for `package` targets, include
-   whether the full test suite passes).
+1. Completion + verification summary (for `package` targets, include
+   whether the full test suite passes). Distinguish verified results from
+   unexecuted checks, unexpected failures, workarounds, and unresolved
+   dependencies. For investigative work, state the implication for the
+   objective, not just whether the experiment ran.
 2. One-line preview of the next chunk.
 3. Closing block (one short paragraph):
 
